@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#0a0c26" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Fiber" />
+<meta name="description" content="A starlit fiber tracker." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0c26'/%3E%3Cpath d='M32 8 L36 28 L56 32 L36 36 L32 56 L28 36 L8 32 L28 28 Z' fill='%23f2cd7f'/%3E%3C/svg%3E" />
+<title>Fiber Constellation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --midnight:#080a20;
+  --deep:#0d1136;
+  --violet:#7b4fd4;
+  --amethyst:#a67bef;
+  --gold:#f2cd7f;
+  --gold-bright:#ffe3a8;
+  --star:#e9edff;
+  --muted:#b9bfe6;
+  --panel-border:rgba(190,170,255,.30);
+  --serif:'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --sans:'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:var(--sans);
+  color:var(--star);
+  background:#05060f url('assets/city-bg.jpg') center 22% / cover no-repeat fixed;
+  min-height:100vh;
+  position:relative;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(8,10,32,.30) 0%, rgba(6,8,26,.72) 55%, rgba(4,5,18,.92) 100%),
+    linear-gradient(180deg, rgba(10,12,40,.55), rgba(5,6,20,.85));
+}
+#starfield{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.tw{position:absolute;background:#fff;border-radius:50%;animation:tw 4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.95;transform:scale(1.15)}}
+
+.wrap{position:relative;z-index:2;max-width:1320px;margin:0 auto;padding:20px 18px 46px}
+
+/* ---------- header ---------- */
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:6px 0 22px}
+#moonBtn{
+  background:none;border:none;cursor:pointer;font-size:40px;line-height:1;color:var(--gold-bright);
+  filter:drop-shadow(0 0 14px rgba(255,225,160,.75));transition:transform .3s ease;padding:0;
+}
+#moonBtn:hover{transform:rotate(-14deg) scale(1.12)}
+h1{
+  font-family:var(--serif);font-weight:600;font-size:clamp(30px,5.4vw,58px);margin:0;
+  letter-spacing:.02em;text-align:center;flex:1;
+  background:linear-gradient(180deg,#ffffff,#cfd6ff 45%,#9aa6e8);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 34px rgba(150,170,255,.35);
+}
+.greet{
+  font-size:13px;color:var(--muted);text-align:right;line-height:1.45;min-width:104px;
+}
+.greet b{display:block;font-weight:600;color:var(--star);font-size:14px}
+
+/* ---------- panels ---------- */
+.panel{
+  position:relative;border-radius:18px;padding:18px 18px 20px;
+  background:
+    linear-gradient(180deg, rgba(10,12,38,.74), rgba(9,10,32,.86)),
+    url('assets/nebula-bg.jpg') center/cover no-repeat;
+  border:1px solid var(--panel-border);
+  box-shadow:0 10px 40px rgba(0,0,0,.55), 0 0 46px rgba(96,60,190,.22), inset 0 0 60px rgba(120,80,220,.16);
+}
+.panel::after{
+  content:'';position:absolute;inset:6px;border-radius:13px;pointer-events:none;
+  border:1px solid rgba(190,170,255,.13);
+}
+.ptitle{
+  font-family:var(--serif);font-size:24px;font-weight:600;text-align:center;margin:0 0 14px;
+  color:#f0f2ff;letter-spacing:.02em;
+}
+.ptitle small{display:block;font-family:var(--sans);font-size:11px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin-top:3px;font-weight:600}
+
+.grid{display:grid;grid-template-columns:320px minmax(0,1fr) 300px;gap:20px;align-items:start}
+.col{display:flex;flex-direction:column;gap:20px}
+
+label.f{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px;letter-spacing:.05em;font-weight:600}
+input[type=text],input[type=number],select{
+  width:100%;padding:11px 13px;border-radius:11px;font-family:var(--sans);font-size:14px;
+  background:rgba(4,6,24,.72);color:var(--star);
+  border:1px solid rgba(170,150,255,.30);outline:none;transition:.18s;
+}
+input:focus,select:focus{border-color:var(--amethyst);box-shadow:0 0 0 3px rgba(150,110,240,.22),0 0 20px rgba(150,110,240,.30)}
+input::placeholder{color:#7c83b5}
+select{appearance:none;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;
+  background-size:6px 6px,6px 6px;background-repeat:no-repeat;padding-right:38px;
+}
+select option{background:#0b0e2c;color:#e9edff}
+
+.btn{
+  width:100%;margin-top:16px;padding:12px;border-radius:12px;cursor:pointer;font-family:var(--sans);
+  font-size:15px;font-weight:600;letter-spacing:.03em;color:#fff;
+  background:linear-gradient(180deg,rgba(140,96,230,.92),rgba(92,54,180,.92));
+  border:1px solid rgba(200,180,255,.45);
+  box-shadow:0 0 22px rgba(130,80,230,.45), inset 0 1px 0 rgba(255,255,255,.22);
+  transition:.18s;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 0 32px rgba(155,105,255,.7), inset 0 1px 0 rgba(255,255,255,.3)}
+.btn:active{transform:translateY(1px)}
+.btn.gold{background:linear-gradient(180deg,rgba(240,205,130,.95),rgba(196,152,72,.95));color:#2b1f06;border-color:rgba(255,235,190,.6);box-shadow:0 0 22px rgba(240,200,120,.4)}
+.row2{display:flex;gap:10px}
+.row2 .btn{margin-top:0}
+
+.linkrow{display:flex;justify-content:space-between;margin-top:12px}
+.link{background:none;border:none;color:var(--muted);font-size:11.5px;font-family:var(--sans);cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--gold)}
+
+/* pantry */
+#pantry{margin-top:12px;display:none;max-height:190px;overflow:auto;border-top:1px solid rgba(190,170,255,.16);padding-top:10px}
+#pantry.open{display:block}
+.prow{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 4px;border-radius:8px}
+.prow:hover{background:rgba(150,120,240,.13)}
+.prow span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .g{color:var(--gold);font-weight:600;font-size:12px}
+.x{background:none;border:none;color:#8d94c4;cursor:pointer;font-size:15px;line-height:1;padding:2px 5px;border-radius:6px}
+.x:hover{color:#ff9aa8;background:rgba(255,120,140,.13)}
+
+/* goal ring */
+.goalwrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ring{position:relative;width:190px;height:190px}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ringmid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#goalNum{
+  font-family:var(--serif);font-size:62px;font-weight:600;color:var(--gold-bright);line-height:1;
+  text-shadow:0 0 26px rgba(255,210,130,.7);cursor:pointer;
+}
+#goalInput{display:none;width:104px;text-align:center;font-family:var(--serif);font-size:34px;color:var(--gold-bright)}
+.gsub{font-size:11.5px;color:var(--muted);letter-spacing:.05em}
+.gtoday{font-size:13px;color:var(--star);margin-top:4px}
+.gtoday b{color:var(--gold);font-weight:700}
+.editpen{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px}
+.editpen:hover{color:var(--gold)}
+
+/* today list */
+.todayhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:10px}
+.todayhead .ptitle{margin:0;text-align:left}
+.tot{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.tot b{color:var(--gold);font-size:15px;font-family:var(--serif)}
+#todayList{display:flex;flex-direction:column;gap:8px;max-height:330px;overflow:auto;padding-right:4px}
+.item{
+  display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:11px;
+  background:linear-gradient(90deg,rgba(38,30,86,.62),rgba(24,20,60,.5));
+  border:1px solid rgba(170,150,255,.20);animation:fade .35s ease;
+}
+@keyframes fade{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.item .em{font-size:19px;width:24px;text-align:center}
+.item .nm{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .amt{font-size:13px;color:var(--gold);font-weight:600;white-space:nowrap}
+.item .st{color:var(--amethyst);font-size:14px;text-shadow:0 0 10px rgba(170,130,255,.9)}
+.empty{text-align:center;color:#848ab8;font-size:13px;padding:26px 10px;font-style:italic;font-family:var(--serif);font-size:17px}
+
+/* chart */
+#chartPanel{margin-top:20px}
+#chart{width:100%;height:auto;display:block;touch-action:manipulation}
+.axis{fill:#9aa1cf;font-size:11px;font-family:'Quicksand',sans-serif}
+.gridline{stroke:rgba(180,190,255,.13);stroke-width:1}
+.goalline{stroke:var(--gold);stroke-width:1.2;stroke-dasharray:6 6;opacity:.75}
+.goaltxt{fill:var(--gold);font-size:11px;font-family:'Quicksand',sans-serif}
+.link-line{stroke:rgba(215,225,255,.6);stroke-width:1.4;fill:none}
+.starg{cursor:pointer}
+.starg .core{fill:#bcd4ff}
+.starg.bright .core{fill:#fff3cf}
+.starg .spark{fill:#cfe0ff;opacity:.95}
+.starg.bright .spark{fill:#ffe7ab}
+.starg:hover .spark,.starg.sel .spark{fill:#fff}
+.hit{fill:transparent}
+#detail{margin-top:14px;border-top:1px solid rgba(190,170,255,.18);padding-top:14px;display:none}
+#detail.on{display:block}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.dhead h3{font-family:var(--serif);font-size:22px;margin:0;font-weight:600}
+.dhead .dt{font-size:13px;color:var(--muted)}
+.dhead .dt b{color:var(--gold);font-size:16px;font-family:var(--serif)}
+.dlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.dlist .item{animation:none}
+.hint{text-align:center;font-size:11.5px;color:#848ab8;margin-top:10px;letter-spacing:.04em}
+
+/* banner */
+#banner{
+  position:fixed;top:22px;left:50%;transform:translate(-50%,-160%);z-index:60;
+  width:min(660px,92vw);padding:22px 30px;border-radius:80px;text-align:center;pointer-events:none;
+  background:
+    radial-gradient(60% 130% at 50% 50%, rgba(160,90,240,.55), rgba(70,30,150,.30) 60%, rgba(20,10,50,0) 100%),
+    linear-gradient(90deg, rgba(20,10,50,0), rgba(120,60,220,.42), rgba(20,10,50,0));
+  filter:drop-shadow(0 0 28px rgba(160,100,255,.6));
+  transition:transform .7s cubic-bezier(.2,1.5,.4,1), opacity .5s;opacity:0;
+}
+#banner.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#banner p{
+  margin:0;font-family:var(--serif);font-style:italic;font-weight:600;
+  font-size:clamp(21px,3.4vw,34px);color:var(--gold-bright);
+  text-shadow:0 0 22px rgba(255,200,110,.85),0 2px 12px rgba(0,0,0,.6);
+}
+#banner .sp{position:absolute;color:#fff6d8;font-size:15px;opacity:0;animation:sp 2.2s ease-in-out infinite;text-shadow:0 0 10px #ffd88a}
+@keyframes sp{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.2)}}
+
+footer{text-align:center;margin-top:26px;font-size:11.5px;color:#6d739e;letter-spacing:.06em}
+footer .link{font-size:11.5px;margin:0 7px}
+
+@media (max-width:980px){
+  .grid{grid-template-columns:1fr}
+  .ring{width:170px;height:170px}
+  h1{font-size:34px}
+  .greet{display:none}
+  #todayList{max-height:none}
+}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-thumb{background:rgba(150,120,240,.4);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+<div id="starfield"></div>
+
+<div id="banner"><p id="bannerText"></p></div>
+
+<div class="wrap">
+  <header>
+    <button id="moonBtn" title="A little encouragement">&#127763;</button>
+    <h1>Fiber Constellation</h1>
+    <div class="greet"><b>Hello, Starling</b><span id="todayLabel"></span></div>
+  </header>
+
+  <div class="grid">
+
+    <!-- LEFT -->
+    <div class="col">
+      <section class="panel">
+        <h2 class="ptitle">Add a Food</h2>
+        <label class="f" for="fName">Food Name</label>
+        <input type="text" id="fName" placeholder="e.g. Chia Seeds" autocomplete="off" />
+        <label class="f" for="fAmt">Fiber (g per serving)</label>
+        <input type="number" id="fAmt" min="0" step="0.1" placeholder="0" />
+        <button class="btn" id="addFoodBtn">&#10022; Add Food</button>
+        <div class="linkrow">
+          <button class="link" id="pantryToggle">My food list</button>
+          <button class="link" id="resetTodayBtn">Clear today</button>
+        </div>
+        <div id="pantry"></div>
+      </section>
+    </div>
+
+    <!-- CENTER -->
+    <div class="col">
+      <section class="panel">
+        <label class="f" style="margin-top:0" for="pick">Add a food to today</label>
+        <select id="pick"></select>
+        <div class="row2" style="margin-top:12px;align-items:center">
+          <div style="flex:0 0 108px">
+            <label class="f" style="margin:0 0 6px" for="servings">Servings</label>
+            <input type="number" id="servings" min="0.25" step="0.25" value="1" />
+          </div>
+          <div style="flex:1;align-self:flex-end">
+            <button class="btn" id="logBtn" style="margin-top:0">&#10022; Add to Today</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="todayhead">
+          <h2 class="ptitle">Today&rsquo;s Sky</h2>
+          <div class="tot">Total Fiber: <b id="todayTotal">0 g</b></div>
+        </div>
+        <div id="todayList"></div>
+      </section>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="col">
+      <section class="panel">
+        <button class="editpen" id="penBtn" title="Edit goal">&#9998;</button>
+        <h2 class="ptitle">Daily Goal</h2>
+        <div class="goalwrap">
+          <div class="ring">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <circle cx="100" cy="100" r="82" fill="none" stroke="rgba(180,170,255,.18)" stroke-width="7"/>
+              <circle id="ringFill" cx="100" cy="100" r="82" fill="none" stroke="url(#rg)" stroke-width="7"
+                      stroke-linecap="round" stroke-dasharray="515" stroke-dashoffset="515"
+                      style="transition:stroke-dashoffset .8s ease"/>
+              <defs>
+                <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#a67bef"/><stop offset="60%" stop-color="#f2cd7f"/><stop offset="100%" stop-color="#fff0c9"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="ringmid">
+              <div id="goalNum">25</div>
+              <input type="number" id="goalInput" min="1" step="1" />
+              <div class="gsub">grams of fiber</div>
+            </div>
+          </div>
+          <div class="gtoday">Today: <b id="goalToday">0 g</b> &nbsp;&bull;&nbsp; <span id="goalLeft"></span></div>
+          <button class="link" id="editGoalLink">Edit goal</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- CHART -->
+  <section class="panel" id="chartPanel">
+    <h2 class="ptitle">&#8212;&#10022;&#8212; Constellation of Past Achievements &#8212;&#10022;&#8212;</h2>
+    <svg id="chart" viewBox="0 0 1000 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Daily fiber constellation chart"></svg>
+    <div class="hint">Tap a star to see that day&rsquo;s foods &#10022; brighter stars are days the goal was reached</div>
+    <div id="detail"></div>
+  </section>
+
+  <footer>
+    <button class="link" id="exportBtn">Export backup</button>&bull;
+    <button class="link" id="importBtn">Import backup</button><br><br>
+    Made with starlight &#10022; for the High Lady of the Fiber Court
+  </footer>
+</div>
+
+<input type="file" id="importFile" accept="application/json" style="display:none" />
+
+<script>
+(function(){
+"use strict";
+
+/* ============ praise ============ */
+var SAYINGS = [
+  "Good girl, I'm proud of you.",
+  "Good job being a bad ass bitch!",
+  "Look at you, glowing like the Night Court itself.",
+  "That's my girl. Goal absolutely demolished.",
+  "You did the thing. I never doubted you.",
+  "Fiber goal: obliterated. Queen behavior.",
+  "Somewhere, a bowl of oatmeal is weeping with joy.",
+  "You are made of starlight and good decisions.",
+  "Proud of you doesn't even cover it.",
+  "Certified snack strategist. Goal achieved.",
+  "High Lady of the Fiber Court. Bow down.",
+  "You showed up for yourself today. That's everything.",
+  "Good girl. Go put your feet up.",
+  "That's a whole constellation you just lit up.",
+  "Absolute unit of a human. Goal met.",
+  "The stars rearranged themselves to spell 'nice job'.",
+  "You're doing so well. Truly.",
+  "Your gut flora are throwing a parade right now.",
+  "Bad ass bitch behavior detected. Carry on.",
+  "Velaris is lighting the lanterns for you tonight.",
+  "Goal met. You may now be insufferable about it.",
+  "Look at my wife being incredible again.",
+  "Another day, another win. Keep going.",
+  "You are unstoppable and slightly full. Perfect.",
+  "This is what taking care of yourself looks like.",
+  "Ten out of ten. No notes.",
+  "Good girl. You've earned the whole night sky.",
+  "Your microbiome is writing you a thank-you letter.",
+  "Crushed it. Absolutely crushed it.",
+  "Somebody get this woman a crown.",
+  "You promised yourself and you delivered. Rare.",
+  "The Sidra runs brighter tonight because of you.",
+  "Consistency looks so good on you.",
+  "Goal hit. Chef's kiss. Standing ovation.",
+  "That's the good stuff. Well done, love.",
+  "You're not just meeting goals, you're setting them on fire.",
+  "Proud husband noises.",
+  "Stars don't shine this hard. You do.",
+  "Good girl. Same time tomorrow?",
+  "Fiber: acquired. Confidence: unmatched.",
+  "You are the main character and it shows.",
+  "Small habit, huge win. Look at you.",
+  "The Court of Dreams salutes you.",
+  "Nailed it. Now go be smug about it.",
+  "You've officially out-fibered everyone in this house."
+];
+
+/* ============ state ============ */
+var KEY = 'fiberConstellation.v1';
+var SEED = [
+  {name:'Chia Seeds (2 tbsp)', fiber:10},
+  {name:'Black Beans (1/2 cup)', fiber:7.5},
+  {name:'Raspberries (1 cup)', fiber:8},
+  {name:'Oatmeal (1 cup cooked)', fiber:4},
+  {name:'Avocado (half)', fiber:5},
+  {name:'Almonds (1 oz)', fiber:3.5},
+  {name:'Blueberries (1 cup)', fiber:3.6},
+  {name:'Apple with skin', fiber:4.4},
+  {name:'Broccoli (1 cup)', fiber:5},
+  {name:'Lentils (1/2 cup)', fiber:8},
+  {name:'Whole Wheat Bread (1 slice)', fiber:2},
+  {name:'Sweet Potato (medium)', fiber:4}
+];
+var state = {goal:25, foods:[], days:{}, lastCelebrated:null};
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var p = JSON.parse(raw);
+      if(p && typeof p === 'object'){
+        state.goal = Number(p.goal) > 0 ? Number(p.goal) : 25;
+        state.foods = Array.isArray(p.foods) ? p.foods : [];
+        state.days = (p.days && typeof p.days === 'object') ? p.days : {};
+        state.lastCelebrated = p.lastCelebrated || null;
+      }
+    }
+  }catch(e){ console.warn('Could not read saved data', e); }
+  if(!state.foods.length){
+    state.foods = SEED.map(function(f){ return {id:uid(), name:f.name, fiber:f.fiber}; });
+  }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){ console.warn('Could not save', e); }
+}
+function uid(){ return Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3); }
+
+/* ============ dates ============ */
+function keyOf(d){
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function todayKey(){ return keyOf(new Date()); }
+function parseKey(k){ var p = k.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function shortDate(k){ var d = parseKey(k); return MON[d.getMonth()] + ' ' + d.getDate(); }
+function longDate(k){ var d = parseKey(k); return DAYS[d.getDay()] + ', ' + MON[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+
+/* ============ helpers ============ */
+function round1(n){ return Math.round(n*10)/10; }
+function totalFor(k){
+  var list = state.days[k] || [];
+  return round1(list.reduce(function(s,i){ return s + (Number(i.fiber)||0) * (Number(i.servings)||1); }, 0));
+}
+var EMOJI = [
+  [/berr|rasp|blue|strawb/i,'🫐'], [/apple/i,'🍎'], [/banana/i,'🍌'],
+  [/pear/i,'🍐'], [/orange|clementine|tangerine/i,'🍊'], [/avocado/i,'🥑'],
+  [/bean|lentil|chickpea|hummus/i,'🫘'], [/oat|cereal|granola|porridge/i,'🥣'],
+  [/chia|flax|seed/i,'🥄'], [/almond|nut|pecan|walnut|pistachio|cashew/i,'🥜'],
+  [/broccoli|kale|spinach|green|salad|veg/i,'🥦'], [/carrot/i,'🥕'],
+  [/potato|yam/i,'🥔'], [/bread|toast|wheat|grain|tortilla/i,'🍞'],
+  [/corn|popcorn/i,'🌽'], [/pea/i,'🫔'], [/rice|quinoa|barley/i,'🍚'],
+  [/pasta|spaghetti/i,'🍝'], [/bar|snack|protein/i,'🍫'], [/smooth|shake|juice/i,'🥤'],
+  [/prune|fig|date|raisin/i,'🍇'], [/soup|chili|stew/i,'🍲'], [/pumpkin|squash/i,'🎃']
+];
+function emojiFor(name){
+  for(var i=0;i<EMOJI.length;i++){ if(EMOJI[i][0].test(name)) return EMOJI[i][1]; }
+  return '✦';
+}
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+/* ============ starfield ============ */
+(function starfield(){
+  var host = $('starfield'), frag = document.createDocumentFragment();
+  for(var i=0;i<90;i++){
+    var s = document.createElement('div');
+    s.className = 'tw';
+    var size = Math.random()*2 + 0.7;
+    s.style.width = size+'px'; s.style.height = size+'px';
+    s.style.left = (Math.random()*100)+'%'; s.style.top = (Math.random()*100)+'%';
+    s.style.animationDelay = (Math.random()*4)+'s';
+    s.style.opacity = 0.2 + Math.random()*0.6;
+    frag.appendChild(s);
+  }
+  host.appendChild(frag);
+})();
+
+/* ============ banner ============ */
+var bannerTimer = null;
+function celebrate(force){
+  var msg = SAYINGS[Math.floor(Math.random()*SAYINGS.length)];
+  var b = $('banner');
+  $('bannerText').textContent = msg;
+  // sparkles
+  Array.prototype.slice.call(b.querySelectorAll('.sp')).forEach(function(n){ n.remove(); });
+  for(var i=0;i<9;i++){
+    var sp = document.createElement('span');
+    sp.className = 'sp'; sp.textContent = '✦';
+    sp.style.left = (5 + Math.random()*90) + '%';
+    sp.style.top  = (8 + Math.random()*80) + '%';
+    sp.style.animationDelay = (Math.random()*2) + 's';
+    b.appendChild(sp);
+  }
+  b.classList.add('show');
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(function(){ b.classList.remove('show'); }, force ? 6000 : 9000);
+}
+$('banner').addEventListener('click', function(){ this.classList.remove('show'); });
+$('moonBtn').addEventListener('click', function(){ celebrate(true); });
+
+function checkGoal(){
+  var t = totalFor(todayKey());
+  if(t >= state.goal && state.lastCelebrated !== todayKey()){
+    state.lastCelebrated = todayKey();
+    save();
+    setTimeout(function(){ celebrate(false); }, 250);
+  }
+  if(t < state.goal && state.lastCelebrated === todayKey()){
+    state.lastCelebrated = null; save();
+  }
+}
+
+/* ============ render ============ */
+function renderPicker(){
+  var sel = $('pick');
+  var prev = sel.value;
+  var sorted = state.foods.slice().sort(function(a,b){ return a.name.localeCompare(b.name); });
+  var html = '<option value="">✦ Choose a food…</option>';
+  sorted.forEach(function(f){
+    html += '<option value="'+f.id+'">'+esc(f.name)+' — '+round1(f.fiber)+' g</option>';
+  });
+  sel.innerHTML = html;
+  if(prev && state.foods.some(function(f){return f.id===prev;})) sel.value = prev;
+}
+
+function renderPantry(){
+  var box = $('pantry');
+  var sorted = state.foods.slice().sort(function(a,b){ return a.name.localeCompare(b.name); });
+  if(!sorted.length){ box.innerHTML = '<div class="empty">No foods saved yet.</div>'; return; }
+  box.innerHTML = sorted.map(function(f){
+    return '<div class="prow"><span>'+emojiFor(f.name)+' '+esc(f.name)+'</span>'+
+           '<span class="g">'+round1(f.fiber)+' g</span>'+
+           '<button class="x" data-del="'+f.id+'" title="Remove">×</button></div>';
+  }).join('');
+}
+
+function renderToday(){
+  var k = todayKey(), list = state.days[k] || [], host = $('todayList');
+  if(!list.length){
+    host.innerHTML = '<div class="empty">The sky is still empty tonight&hellip;<br>Add your first food above.</div>';
+  } else {
+    host.innerHTML = list.map(function(it, idx){
+      var g = round1((Number(it.fiber)||0) * (Number(it.servings)||1));
+      var sv = (Number(it.servings)||1);
+      var svTxt = sv !== 1 ? ' <span style="opacity:.6;font-size:12px">×'+sv+'</span>' : '';
+      return '<div class="item"><span class="em">'+emojiFor(it.name)+'</span>'+
+             '<span class="nm">'+esc(it.name)+svTxt+'</span>'+
+             '<span class="amt">'+g+' g</span>'+
+             '<span class="st">✦</span>'+
+             '<button class="x" data-rm="'+idx+'" title="Remove">×</button></div>';
+    }).join('');
+  }
+  var t = totalFor(k);
+  $('todayTotal').textContent = t + ' g';
+  $('goalToday').textContent = t + ' g';
+  var pct = state.goal > 0 ? Math.min(1, t/state.goal) : 0;
+  $('ringFill').setAttribute('stroke-dashoffset', String(515 - 515*pct));
+  var left = round1(state.goal - t);
+  $('goalLeft').innerHTML = left > 0
+    ? '<span style="color:#b9bfe6">'+left+' g to go</span>'
+    : '<span style="color:#f2cd7f">goal reached ✦</span>';
+}
+
+function renderGoal(){
+  $('goalNum').textContent = round1(state.goal);
+}
+
+/* ============ chart ============ */
+var MAXPTS = 21;
+var selectedKey = null;
+
+function chartKeys(){
+  var keys = Object.keys(state.days).filter(function(k){ return (state.days[k]||[]).length > 0; });
+  var t = todayKey();
+  if(keys.indexOf(t) === -1) keys.push(t);
+  keys.sort();
+  return keys.slice(-MAXPTS);
+}
+
+function renderChart(){
+  var svg = $('chart');
+  var keys = chartKeys();
+  var W = 1000, H = 360, PL = 56, PR = 26, PT = 26, PB = 52;
+  var innerW = W - PL - PR, innerH = H - PT - PB;
+
+  var totals = keys.map(totalFor);
+  var maxV = Math.max.apply(null, totals.concat([state.goal]));
+  var yMax = Math.max(10, Math.ceil((maxV * 1.18) / 5) * 5);
+  var step = yMax > 60 ? 20 : (yMax > 30 ? 10 : 5);
+
+  function X(i){ return keys.length === 1 ? PL + innerW/2 : PL + (innerW * i / (keys.length - 1)); }
+  function Y(v){ return PT + innerH - (innerH * Math.min(v, yMax) / yMax); }
+
+  var s = '';
+  s += '<defs>'
+     + '<filter id="glow" x="-120%" y="-120%" width="340%" height="340%">'
+     + '<feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+     + '<filter id="glowBig" x="-160%" y="-160%" width="420%" height="420%">'
+     + '<feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+     + '<radialGradient id="halo"><stop offset="0%" stop-color="#ffe9b5" stop-opacity=".85"/><stop offset="100%" stop-color="#ffcf6a" stop-opacity="0"/></radialGradient>'
+     + '<radialGradient id="haloDim"><stop offset="0%" stop-color="#9fc0ff" stop-opacity=".55"/><stop offset="100%" stop-color="#6f8de0" stop-opacity="0"/></radialGradient>'
+     + '</defs>';
+
+  // y grid + labels
+  for(var v = 0; v <= yMax; v += step){
+    var y = Y(v);
+    s += '<line class="gridline" x1="'+PL+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'"/>';
+    s += '<text class="axis" x="'+(PL-10)+'" y="'+(y+4)+'" text-anchor="end">'+v+'</text>';
+  }
+  s += '<text class="axis" x="'+(PL-40)+'" y="'+(PT-10)+'">Fiber (g)</text>';
+
+  // goal line
+  if(state.goal <= yMax){
+    var gy = Y(state.goal);
+    s += '<line class="goalline" x1="'+PL+'" y1="'+gy+'" x2="'+(W-PR)+'" y2="'+gy+'"/>';
+    s += '<text class="goaltxt" x="'+(W-PR)+'" y="'+(gy-7)+'" text-anchor="end">Goal: '+round1(state.goal)+' g</text>';
+  }
+
+  // connecting lines
+  if(keys.length > 1){
+    var pts = keys.map(function(k,i){ return X(i)+','+Y(totals[i]); }).join(' ');
+    s += '<polyline class="link-line" points="'+pts+'"/>';
+  }
+
+  // x labels
+  var everyN = keys.length > 12 ? 2 : 1;
+  keys.forEach(function(k,i){
+    if(i % everyN !== 0 && i !== keys.length-1) return;
+    s += '<text class="axis" x="'+X(i)+'" y="'+(H-PB+26)+'" text-anchor="middle">'+shortDate(k)+'</text>';
+  });
+
+  // stars
+  keys.forEach(function(k,i){
+    var v = totals[i], x = X(i), y = Y(v);
+    var hit = v >= state.goal && v > 0;
+    var r = hit ? 13 : 7;
+    var a = r * 0.16;
+    var sel = (k === selectedKey) ? ' sel' : '';
+    var path = 'M0,-'+r+' L'+a+',-'+a+' L'+r+',0 L'+a+','+a+' L0,'+r+' L-'+a+','+a+' L-'+r+',0 L-'+a+',-'+a+' Z';
+    var path2 = 'M0,-'+(r*1.9)+' L'+(a*.8)+',-'+(a*.8)+' L'+(r*1.9)+',0 L'+(a*.8)+','+(a*.8)+' L0,'+(r*1.9)+' L-'+(a*.8)+','+(a*.8)+' L-'+(r*1.9)+',0 L-'+(a*.8)+',-'+(a*.8)+' Z';
+    s += '<g class="starg'+(hit?' bright':'')+sel+'" transform="translate('+x+','+y+')" data-key="'+k+'" tabindex="0" role="button" aria-label="'+shortDate(k)+', '+v+' grams">';
+    s += '<circle r="'+(hit?30:18)+'" fill="url(#'+(hit?'halo':'haloDim')+')"/>';
+    if(hit) s += '<path class="spark" d="'+path2+'" opacity=".5" filter="url(#glowBig)"/>';
+    s += '<path class="spark" d="'+path+'" filter="url(#'+(hit?'glowBig':'glow')+')"/>';
+    s += '<circle class="core" r="'+(hit?3.4:2)+'"/>';
+    s += '<circle class="hit" r="22"/>';
+    s += '</g>';
+  });
+
+  svg.innerHTML = s;
+
+  Array.prototype.slice.call(svg.querySelectorAll('.starg')).forEach(function(g){
+    function open(){ selectedKey = g.getAttribute('data-key'); renderChart(); renderDetail(); }
+    g.addEventListener('click', open);
+    g.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
+  });
+}
+
+function renderDetail(){
+  var d = $('detail');
+  if(!selectedKey){ d.classList.remove('on'); return; }
+  var list = state.days[selectedKey] || [];
+  var t = totalFor(selectedKey);
+  var met = t >= state.goal && t > 0;
+  var html = '<div class="dhead"><h3>'+longDate(selectedKey)+(met?' <span style="color:#f2cd7f">✦</span>':'')+'</h3>'
+           + '<div class="dt">Total: <b>'+t+' g</b> of '+round1(state.goal)+' g'
+           + (met ? ' &nbsp;<span style="color:#f2cd7f">goal reached</span>' : '') + '</div></div>';
+  if(!list.length){
+    html += '<div class="empty">No foods recorded on this day.</div>';
+  } else {
+    html += '<div class="dlist">' + list.map(function(it){
+      var g = round1((Number(it.fiber)||0)*(Number(it.servings)||1));
+      var sv = Number(it.servings)||1;
+      return '<div class="item"><span class="em">'+emojiFor(it.name)+'</span><span class="nm">'+esc(it.name)+
+             (sv!==1?' <span style="opacity:.6;font-size:12px">×'+sv+'</span>':'')+
+             '</span><span class="amt">'+g+' g</span></div>';
+    }).join('') + '</div>';
+  }
+  d.innerHTML = html;
+  d.classList.add('on');
+}
+
+function renderAll(){
+  renderPicker(); renderPantry(); renderToday(); renderGoal(); renderChart(); renderDetail();
+}
+
+/* ============ actions ============ */
+$('addFoodBtn').addEventListener('click', function(){
+  var name = $('fName').value.trim();
+  var amt = parseFloat($('fAmt').value);
+  if(!name){ $('fName').focus(); return; }
+  if(!(amt >= 0)){ $('fAmt').focus(); return; }
+  state.foods.push({id:uid(), name:name, fiber:round1(amt)});
+  save();
+  $('fName').value = ''; $('fAmt').value = '';
+  renderPicker(); renderPantry();
+  $('fName').focus();
+});
+['fName','fAmt'].forEach(function(id){
+  $(id).addEventListener('keydown', function(e){ if(e.key === 'Enter') $('addFoodBtn').click(); });
+});
+
+$('pantryToggle').addEventListener('click', function(){ $('pantry').classList.toggle('open'); });
+$('pantry').addEventListener('click', function(e){
+  var id = e.target.getAttribute && e.target.getAttribute('data-del');
+  if(!id) return;
+  state.foods = state.foods.filter(function(f){ return f.id !== id; });
+  save(); renderPicker(); renderPantry();
+});
+
+$('logBtn').addEventListener('click', function(){
+  var id = $('pick').value;
+  if(!id){ $('pick').focus(); return; }
+  var f = state.foods.filter(function(x){ return x.id === id; })[0];
+  if(!f) return;
+  var sv = parseFloat($('servings').value);
+  if(!(sv > 0)) sv = 1;
+  var k = todayKey();
+  if(!state.days[k]) state.days[k] = [];
+  state.days[k].push({name:f.name, fiber:f.fiber, servings:sv, at:Date.now()});
+  save();
+  $('servings').value = '1';
+  selectedKey = null;
+  renderToday(); renderChart(); renderDetail();
+  checkGoal();
+});
+
+$('todayList').addEventListener('click', function(e){
+  var idx = e.target.getAttribute && e.target.getAttribute('data-rm');
+  if(idx === null || idx === undefined) return;
+  var k = todayKey();
+  (state.days[k] || []).splice(Number(idx), 1);
+  if(state.days[k] && !state.days[k].length) delete state.days[k];
+  save(); renderToday(); renderChart(); renderDetail(); checkGoal();
+});
+
+$('resetTodayBtn').addEventListener('click', function(){
+  if(!confirm("Clear everything logged today?")) return;
+  delete state.days[todayKey()];
+  state.lastCelebrated = null;
+  save(); renderToday(); renderChart(); renderDetail();
+});
+
+/* goal editing */
+function startEditGoal(){
+  $('goalNum').style.display = 'none';
+  var inp = $('goalInput');
+  inp.style.display = 'block';
+  inp.value = state.goal;
+  inp.focus(); inp.select();
+}
+function endEditGoal(){
+  var inp = $('goalInput');
+  var v = parseFloat(inp.value);
+  if(v > 0) state.goal = round1(v);
+  inp.style.display = 'none';
+  $('goalNum').style.display = 'block';
+  save(); renderGoal(); renderToday(); renderChart(); renderDetail(); checkGoal();
+}
+$('goalNum').addEventListener('click', startEditGoal);
+$('penBtn').addEventListener('click', startEditGoal);
+$('editGoalLink').addEventListener('click', startEditGoal);
+$('goalInput').addEventListener('blur', endEditGoal);
+$('goalInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') this.blur(); });
+
+/* backup */
+$('exportBtn').addEventListener('click', function(){
+  var blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'fiber-constellation-' + todayKey() + '.json';
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+});
+$('importBtn').addEventListener('click', function(){ $('importFile').click(); });
+$('importFile').addEventListener('change', function(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try{
+      var p = JSON.parse(r.result);
+      if(!p || typeof p !== 'object') throw new Error('bad file');
+      state.goal = Number(p.goal) > 0 ? Number(p.goal) : 25;
+      state.foods = Array.isArray(p.foods) ? p.foods : [];
+      state.days = (p.days && typeof p.days === 'object') ? p.days : {};
+      state.lastCelebrated = p.lastCelebrated || null;
+      save(); selectedKey = null; renderAll();
+      alert('Backup restored ✦');
+    }catch(err){ alert('That file could not be read.'); }
+  };
+  r.readAsText(file);
+  e.target.value = '';
+});
+
+/* ============ go ============ */
+load();
+$('todayLabel').textContent = shortDate(todayKey());
+renderAll();
+checkGoal();
+
+// expose for testing
+window.FC = {state:state, totalFor:totalFor, todayKey:todayKey, SAYINGS:SAYINGS, round1:round1, emojiFor:emojiFor};
+})();
+</script>
+</body>
+</html>
